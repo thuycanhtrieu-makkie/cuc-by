@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>播音主持艺术研究生专业知识图谱</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
+  
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  
+  body {
+    font-family: 'Noto Sans SC', -apple-system, sans-serif;
+    background: #0a1628;
+    color: #e8ecf1;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .header {
+    text-align: center;
+    padding: 40px 20px 20px;
+    position: relative;
+  }
+  .header::after {
+    content: '';
+    display: block;
+    width: 80px;
+    height: 3px;
+    background: linear-gradient(90deg, #f39c12, #e74c3c);
+    margin: 16px auto 0;
+    border-radius: 2px;
+  }
+  .header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #ffffff 0%, #a8c8e8 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 2px;
+  }
+  .header .subtitle {
+    font-size: 13px;
+    color: #7a8ba0;
+    margin-top: 8px;
+    letter-spacing: 1px;
+  }
+
+  /* Stats Bar */
+  .stats-bar {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    padding: 24px 20px;
+    flex-wrap: wrap;
+  }
+  .stat-item {
+    text-align: center;
+  }
+  .stat-num {
+    font-size: 36px;
+    font-weight: 900;
+    color: #f39c12;
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: #7a8ba0;
+    margin-top: 4px;
+    letter-spacing: 1px;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    padding: 0 20px 24px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: #7a8ba0;
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Tree Container */
+  .tree-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+  }
+
+  /* Level 0: 专业域 */
+  .domain {
+    background: linear-gradient(135deg, #1a3a5c 0%, #0d2240 100%);
+    border: 1px solid #2a5a8a;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .domain:hover { border-color: #f39c12; }
+  .domain-title {
+    font-size: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .domain-title .badge {
+    background: linear-gradient(135deg, #f39c12, #e67e22);
+    color: #0a1628;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+  }
+
+  /* Level 1: 能力模块 */
+  .modules-container {
+    padding-left: 24px;
+    border-left: 2px solid #1a3a5c;
+    margin-left: 20px;
+  }
+  .module {
+    background: linear-gradient(135deg, #142238 0%, #101c30 100%);
+    border: 1px solid #1e3a5a;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: all 0.3s;
+  }
+  .module:hover { border-color: #3498db; }
+  .module-header {
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .module-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .module-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .module-name {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .module-count {
+    font-size: 11px;
+    color: #7a8ba0;
+    background: #0a1628;
+    padding: 2px 10px;
+    border-radius: 12px;
+    white-space: nowrap;
+  }
+  .arrow {
+    transition: transform 0.3s;
+    color: #5a7a9a;
+    font-size: 12px;
+  }
+  .arrow.open { transform: rotate(90deg); }
+
+  /* Level 2: 课程 */
+  .courses-container {
+    padding: 0 18px 14px;
+  }
+  .course {
+    background: #0c1a2e;
+    border: 1px solid #1a2a40;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+  .course-header {
+    padding: 10px 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.2s;
+  }
+  .course-header:hover { background: #101e34; }
+  .course-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: #c8d8e8;
+  }
+  .course-badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    color: #7a8ba0;
+    border: 1px solid #1e3050;
+    white-space: nowrap;
+  }
+
+  /* Level 3: 教学单元 */
+  .units-container {
+    padding: 0 14px 10px;
+  }
+  .unit {
+    margin-bottom: 6px;
+  }
+  .unit-header {
+    padding: 8px 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #0a1424;
+    border-radius: 6px;
+    transition: background 0.2s;
+  }
+  .unit-header:hover { background: #0e1a30; }
+  .unit-name {
+    font-size: 12px;
+    color: #90a8c0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .unit-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .kp-count {
+    font-size: 10px;
+    color: #5a7080;
+  }
+
+  /* Level 4: 知识点 */
+  .kps-container {
+    padding: 4px 12px 8px 26px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .kp-tag {
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: #0e1830;
+    border: 1px solid #1a2840;
+    color: #6890b0;
+    transition: all 0.2s;
+    cursor: default;
+  }
+  .kp-tag:hover {
+    border-color: #3498db;
+    color: #a0c8e8;
+    background: #121e38;
+  }
+
+  /* Colors for modules */
+  .mod-color-0 { background: linear-gradient(135deg, #1a3050, #142540); border-color: #2980b9 !important; }
+  .mod-color-0 .module-icon { background: rgba(41,128,185,0.15); color: #3498db; }
+  .mod-color-0 .unit-dot { background: #3498db; }
+
+  .mod-color-1 { background: linear-gradient(135deg, #1a3040, #142530); border-color: #27ae60 !important; }
+  .mod-color-1 .module-icon { background: rgba(39,174,96,0.15); color: #2ecc71; }
+  .mod-color-1 .unit-dot { background: #2ecc71; }
+
+  .mod-color-2 { background: linear-gradient(135deg, #2a2040, #1e1830); border-color: #8e44ad !important; }
+  .mod-color-2 .module-icon { background: rgba(142,68,173,0.15); color: #9b59b6; }
+  .mod-color-2 .unit-dot { background: #9b59b6; }
+
+  .mod-color-3 { background: linear-gradient(135deg, #2a2a18, #1e1e10); border-color: #f39c12 !important; }
+  .mod-color-3 .module-icon { background: rgba(243,156,18,0.15); color: #f1c40f; }
+  .mod-color-3 .unit-dot { background: #f1c40f; }
+
+  .mod-color-4 { background: linear-gradient(135deg, #2a1820, #1e1018); border-color: #e74c3c !important; }
+  .mod-color-4 .module-icon { background: rgba(231,76,60,0.15); color: #e74c3c; }
+  .mod-color-4 .unit-dot { background: #e74c3c; }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 20px;
+    color: #3a4a5a;
+    font-size: 11px;
+    border-top: 1px solid #1a2a3a;
+  }
+
+  /* Animation */
+  .fade-in {
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>播音主持艺术研究生专业知识图谱</h1>
+  <div class="subtitle">CUC播音主持AI专业发展引擎 · 知识体系可视化</div>
+</div>
+
+<div class="stats-bar">
+  <div class="stat-item"><div class="stat-num">558</div><div class="stat-label">知识点</div></div>
+  <div class="stat-item"><div class="stat-num">5</div><div class="stat-label">能力模块</div></div>
+  <div class="stat-item"><div class="stat-num">9</div><div class="stat-label">核心课程</div></div>
+  <div class="stat-item"><div class="stat-num">42</div><div class="stat-label">教学单元</div></div>
+  <div class="stat-item"><div class="stat-num">5</div><div class="stat-label">层级深度</div></div>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#f39c12"></div>专业域</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#3498db"></div>能力模块</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#2ecc71"></div>课程</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#9b59b6"></div>教学单元</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#7a8ba0"></div>知识点</div>
+</div>
+
+<div class="tree-container" id="tree"></div>
+
+<div class="footer">
+  中国传媒大学播音主持艺术学院 · 人工智能赋能播音主持艺术样板专业建设
+</div>
+
+<script>
+const data = {
+  name: "播音主持艺术",
+  total: 558,
+  modules: [
+    {
+      name: "理论深化能力", icon: "📖", kpTotal: 118,
+      courses: [
+        { name: "广播电视艺术研究", units: [
+          { name: "广播电视艺术概论", kps: ["广播电视艺术本体论","媒介艺术属性","广播电视美学基础","艺术传播机制","广播文艺发展脉络","电视艺术形态演变","新媒体艺术特征","媒介融合艺术趋势","艺术批评方法","受众审美心理"] },
+          { name: "广播电视节目形态", kps: ["新闻节目形态","综艺节目形态","纪录片形态","谈话节目结构","真人秀节目模式","短视频内容形态","直播节目特征","互动节目设计","跨平台节目运营","节目创新方法论"] },
+          { name: "广播电视批评理论", kps: ["文本分析方法","符号学批评","叙事学批评","意识形态批评","受众批评理论","文化研究方法","后现代批评视角","女性主义媒介批评","政治经济学批评","比较媒介研究"] },
+          { name: "媒介文化研究", kps: ["大众文化理论","媒介与社会建构","文化工业批判","全球化与本土化","亚文化传播","网络文化特征","粉丝文化研究","消费文化与媒介","身份认同与媒介","数字文化转向"] },
+        ]},
+        { name: "播音主持艺术史论研究", units: [
+          { name: "中国播音史", kps: ["延安新华广播","建国初期播音发展","齐越播音艺术","夏青播音风格","改革开放播音变革","电视播音兴起","方明播音特点","播音规范化运动","地方播音特色","新时期播音创新"] },
+          { name: "中国主持艺术史", kps: ["电视主持人起源","沈力主持艺术","赵忠祥主持风格","倪萍主持特色","综艺主持发展","新闻主持演变","谈话节目主持","网络主持兴起","跨媒体主持","新生代主持人"] },
+          { name: "播音主持理论体系", kps: ["播音学学科定位","播音创作基础理论","播音感受论","播音备稿六步","情景再现理论","内在语理论","对象感理论","停连重音理论","节奏与语气","播音风格论"] },
+          { name: "国际播音主持比较", kps: ["英国BBC播音传统","美国播音主持模式","日本NHK播音特色","韩国播音风格","法国广播特征","国际新闻主播比较","跨文化主持差异","全球化主持趋势"] },
+        ]},
+      ]
+    },
+    {
+      name: "审美与结构分析能力", icon: "🎬", kpTotal: 96,
+      courses: [
+        { name: "视听作品分析", units: [
+          { name: "视听语言基础", kps: ["画面构图原理","景别与机位","镜头运动","蒙太奇理论","场面调度","色彩语言","光影表达","声画关系","节奏剪辑","视觉叙事"] },
+          { name: "节目结构分析", kps: ["线性叙事结构","非线性结构","板块式结构","串联式结构","嵌套式结构","开放式结构","悬念设置","高潮构建","结尾设计","整体节奏把控"] },
+          { name: "新闻类节目分析", kps: ["新闻播报分析","新闻评论分析","新闻访谈分析","调查报道分析","现场报道分析","连线报道分析","新闻专题分析","国际新闻分析","财经新闻特点","民生新闻特点"] },
+          { name: "文艺类节目分析", kps: ["综艺节目分析","文化类节目分析","音乐类节目分析","真人秀分析","脱口秀分析","朗读类节目分析","纪录片叙事分析","短视频内容分析","直播节目分析","跨屏互动分析"] },
+          { name: "视听审美评价", kps: ["审美标准建构","艺术价值判断","商业价值评估","社会影响评价","创新性评价","技术质量评价","受众反馈分析","行业标杆对比","文化价值评估","传播效果评估"] },
+          { name: "AI视听分析方法", kps: ["AI内容识别","智能标签分析","情感分析技术","语音情绪识别","画面语义分析","AI辅助节目评价"] },
+        ]},
+      ]
+    },
+    {
+      name: "综合创作能力", icon: "🎤", kpTotal: 168,
+      courses: [
+        { name: "专业创作基础", units: [
+          { name: "主持创作理论", kps: ["主持传播理论","主持人角色定位","主持创作规律","即兴口语传播","主持语境分析","主持话语策略","主持人人格化","主持品牌建设","主持风格形成","创作主体修养"] },
+          { name: "节目主持实务", kps: ["节目策划参与","选题判断能力","嘉宾沟通技巧","现场调度能力","临场应变处理","节目串联技巧","互动设计能力","时间把控能力","多机位配合","直播主持技巧"] },
+          { name: "融媒体创作", kps: ["短视频主持","直播带货主持","播客主持","Vlog创作","社交媒体运营","跨平台内容适配","用户互动设计","数据驱动创作","IP化运营","商业化创作"] },
+          { name: "AI辅助创作", kps: ["AI稿件辅助","AI选题建议","AI数据分析","AI内容生成","AI画面生成","人机协同创作","AI创作伦理","AIGC内容审核"] },
+        ]},
+        { name: "播音主持业务研究", units: [
+          { name: "新闻播音业务", kps: ["新闻播音规范","消息播报技巧","通讯播读","新闻评论播音","现场报道播音","连线播报技巧","突发新闻处理","国际新闻播报","财经新闻播报","体育新闻播报"] },
+          { name: "文艺播音业务", kps: ["散文朗诵","诗歌朗诵","小说演播","广播剧配音","影视解说","纪录片解说","广告配音","有声书演播","古典文学诵读","现代文学诵读"] },
+          { name: "主持业务研究", kps: ["新闻主持研究","综艺主持研究","谈话主持研究","少儿节目主持","晚会主持","仪式主持","电商主持","赛事解说","活动主持","双语主持"] },
+          { name: "行业前沿", kps: ["AI主播发展","虚拟主持人","元宇宙主持","智能交互主持","5G+直播","超高清制播","全息投影应用","语音合成进展","深度伪造识别","行业伦理规范"] },
+        ]},
+        { name: "经典作品诵读", units: [
+          { name: "古典文学诵读", kps: ["唐诗诵读","宋词诵读","古文诵读","楚辞诵读","先秦散文","魏晋文学","元曲诵读","明清小说","经典蒙学","古典戏曲"] },
+          { name: "现当代经典诵读", kps: ["鲁迅作品","朱自清散文","老舍作品","巴金作品","现代诗歌","当代散文","红色经典","儿童文学","报告文学","影视文学"] },
+          { name: "外国文学诵读", kps: ["莎士比亚作品","普希金诗歌","泰戈尔诗选","海明威作品","川端康成","经典演说辞"] },
+          { name: "诵读艺术研究", kps: ["诵读美学","诵读教育学","诵读心理学","诵读传播学","经典传承方法","诵读评价标准","诵读活动设计","诵读与AI结合"] },
+        ]},
+      ]
+    },
+    {
+      name: "表达精细化能力", icon: "🔊", kpTotal: 98,
+      courses: [
+        { name: "播音主持发声艺术", units: [
+          { name: "呼吸控制", kps: ["呼吸原理","胸腹联合呼吸","气息控制训练","换气技巧","气息与情感","持久发声训练","呼吸节奏","紧张呼吸调整","不同场景呼吸","呼吸评估方法"] },
+          { name: "共鸣训练", kps: ["共鸣腔体认知","口腔共鸣","胸腔共鸣","头腔共鸣","混合共鸣","共鸣与音色","共鸣调节方法","不同风格共鸣","共鸣障碍矫正","共鸣训练评估"] },
+          { name: "吐字归音", kps: ["声母发音","韵母发音","声调训练","音节结构","吐字力度","归音到位","字正腔圆","方言矫正","语流音变","吐字与表达"] },
+          { name: "声音造型", kps: ["音色设计","音量控制","语速调节","音高变化","声音弹性","声音色彩","角色声音","情感声音","声音辨识度","个性化声音"] },
+          { name: "语言表达艺术", kps: ["停连运用","重音处理","语气把握","节奏控制","语调变化","内在语运用","对象感表达","情景再现","语言感染力","表达风格"] },
+          { name: "嗓音保健", kps: ["发声器官保护","嗓音疲劳预防","科学用声方法","嗓音疾病认知","康复训练方法","日常保养习惯","职业用声规范","嗓音评估技术"] },
+          { name: "AI语音技术", kps: ["语音合成原理","语音识别技术","语音情感分析","AI发音评测","声纹识别","语音克隆技术","AI语音伦理","人机语音对比","AI辅助训练","智能语音应用"] },
+        ]},
+      ]
+    },
+    {
+      name: "方法反思与创新能力", icon: "💡", kpTotal: 78,
+      courses: [
+        { name: "研究方法与论文写作", units: [
+          { name: "学术研究方法", kps: ["文献研究法","案例研究法","实证研究法","质性研究法","量化研究法","比较研究法","田野调查","内容分析法","话语分析","跨学科方法"] },
+          { name: "论文写作规范", kps: ["选题策略","文献综述写作","研究设计","论证逻辑","学术写作规范","引用与注释","摘要撰写","学术表达","论文结构","修改与完善"] },
+          { name: "AI辅助研究", kps: ["AI文献检索","AI辅助写作","AI数据分析","AI研究工具","学术诚信规范","AI使用边界","AI辅助选题","AI文本润色"] },
+        ]},
+        { name: "媒介前沿", units: [
+          { name: "传媒技术前沿", kps: ["人工智能与传媒","5G传播技术","虚拟现实VR","增强现实AR","元宇宙概念","区块链与版权","大数据传播","云计算应用","物联网与媒介","量子通信展望"] },
+          { name: "传媒产业前沿", kps: ["融媒体发展","县级融媒中心","国际传播创新","智慧广电","短视频产业","直播经济","知识付费","数字出版","智能推荐","平台治理"] },
+          { name: "传媒伦理前沿", kps: ["算法伦理","数据隐私","深度伪造","AI生成内容伦理","信息茧房","数字鸿沟","媒介素养教育","网络暴力治理","未成年人保护","跨境数据治理"] },
+        ]},
+      ]
+    }
+  ]
+};
+
+// Build the tree
+const container = document.getElementById('tree');
+
+function buildTree() {
+  // Domain level
+  const domainEl = document.createElement('div');
+  domainEl.className = 'domain';
+  domainEl.innerHTML = `
+    <div class="domain-title">
+      <span>🎯</span>
+      <span>${data.name}</span>
+      <span class="badge">专业域 · ${data.total}个知识点</span>
+    </div>
+  `;
+  container.appendChild(domainEl);
+
+  const modulesContainer = document.createElement('div');
+  modulesContainer.className = 'modules-container';
+  container.appendChild(modulesContainer);
+
+  data.modules.forEach((mod, mi) => {
+    const moduleEl = document.createElement('div');
+    moduleEl.className = `module mod-color-${mi}`;
+    
+    const isFirst = mi === 0 || mi === 3; // auto-open first and 4th module
+    
+    moduleEl.innerHTML = `
+      <div class="module-header" onclick="toggleModule(this)">
+        <div class="module-left">
+          <div class="module-icon">${mod.icon}</div>
+          <span class="module-name">${mod.name}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="module-count">${mod.kpTotal}个知识点 · ${mod.courses.length}门课程</span>
+          <span class="arrow ${isFirst?'open':''}">▶</span>
+        </div>
+      </div>
+      <div class="courses-container" style="display:${isFirst?'block':'none'}">
+        ${mod.courses.map((course, ci) => {
+          const courseKps = course.units.reduce((s,u) => s + u.kps.length, 0);
+          const showCourse = isFirst && ci === 0;
+          return `
+            <div class="course">
+              <div class="course-header" onclick="toggleCourse(this)">
+                <span class="course-name">📘 ${course.name}</span>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <span class="course-badge">${courseKps}知识点 · ${course.units.length}单元</span>
+                  <span class="arrow ${showCourse?'open':''}">▶</span>
+                </div>
+              </div>
+              <div class="units-container" style="display:${showCourse?'block':'none'}">
+                ${course.units.map((unit, ui) => {
+                  const showUnit = showCourse && ui === 0;
+                  return `
+                    <div class="unit">
+                      <div class="unit-header" onclick="toggleUnit(this)">
+                        <span class="unit-name"><span class="unit-dot"></span>${unit.name}</span>
+                        <div style="display:flex;align-items:center;gap:8px">
+                          <span class="kp-count">${unit.kps.length}个知识点</span>
+                          <span class="arrow ${showUnit?'open':''}">▶</span>
+                        </div>
+                      </div>
+                      <div class="kps-container" style="display:${showUnit?'flex':'none'}">
+                        ${unit.kps.map(kp => `<span class="kp-tag">${kp}</span>`).join('')}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+    modulesContainer.appendChild(moduleEl);
+  });
+}
+
+function toggleModule(header) {
+  const content = header.nextElementSibling;
+  const arrow = header.querySelector('.arrow');
+  if (content.style.display === 'none') {
+    content.style.display = 'block';
+    content.classList.add('fade-in');
+    arrow.classList.add('open');
+  } else {
+    content.style.display = 'none';
+    arrow.classList.remove('open');
+  }
+}
+
+function toggleCourse(header) {
+  const content = header.nextElementSibling;
+  const arrow = header.querySelector('.arrow');
+  if (content.style.display === 'none') {
+    content.style.display = 'block';
+    content.classList.add('fade-in');
+    arrow.classList.add('open');
+  } else {
+    content.style.display = 'none';
+    arrow.classList.remove('open');
+  }
+}
+
+function toggleUnit(header) {
+  const content = header.nextElementSibling;
+  const arrow = header.querySelector('.arrow');
+  if (content.style.display === 'none') {
+    content.style.display = 'flex';
+    content.classList.add('fade-in');
+    arrow.classList.add('open');
+  } else {
+    content.style.display = 'none';
+    arrow.classList.remove('open');
+  }
+}
+
+buildTree();
+</script>
+</body>
+</html>
